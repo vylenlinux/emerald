@@ -760,10 +760,10 @@ check_build_script() {
         ;;
     esac
 
-    [ "${PWD##*/}" = "$name" ] || {
+    if [ "${PWD##*/}" != "$name" ]; then
         msg_error "Port name and Directory name is different!"
         exit 1
-    }
+    fi
 
     if [ -z "$version" ]; then
         msg_error "'version' is empty!"
@@ -827,7 +827,9 @@ check_dir() {
             exit 1
         }
 
-        [ -x "$DIR" ] && [ -r "$DIR" ] && continue
+        if [ -x "$DIR" ] && [ -r "$DIR" ]; then
+            continue
+        fi
 
         msg_error "Directory '$DIR' not readable."
         exit 1
