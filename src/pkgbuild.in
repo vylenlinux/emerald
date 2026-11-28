@@ -803,6 +803,16 @@ check_build_script() {
         msg_error "'description' is empty!"
         exit 1
     fi
+
+    if [ -z "$homepage" ]; then
+        msg_error "'homepage' is empty!"
+        exit 1
+    fi
+
+    if [ -z "$maintainer" ]; then
+        msg_error "'maintainer' is empty!"
+        exit 1
+    fi
 }
 
 check_dir() {
