@@ -776,7 +776,7 @@ check_build_script() {
     fi
 
     case "$release" in
-        *[A-Z]* | *[a-z]* | *-* | *\.* | *_*)
+        *[!0-9]*)
             msg_error "only numeric allowed in 'release'"
             exit 1
         ;;
