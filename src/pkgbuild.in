@@ -235,9 +235,6 @@ do_dkms() {
     msg_info "Installed: /var/lib/dkms/buildmodules-$name.sh"
 }
 
-# ----------
-# ----------
-
 do_man() {
     _section=1
 
