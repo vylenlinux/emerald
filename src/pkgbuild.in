@@ -482,8 +482,7 @@ pkg_build() {
 
     msg_info "Build start: $name-$version-$release"
 
-    mkdir -p "${SRC}/.cache/cargo" \
-        "${SRC}/.cache/go" \
+    mkdir -p "${SRC}/.cache/go" \
         "${SRC}/.cache/zig" \
         "${SRC}/.cache/npm"
 
