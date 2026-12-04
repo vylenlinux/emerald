@@ -480,15 +480,17 @@ pkg_build() {
         abort 1
     fi
 
-    export CARGO_HOME="${CARGO_HOME:-"${SRC}/.cache/cargo"}"
-    export GOCACHE="${GOCACHE:-"${SRC}/.cache/go"}"
-    export GOMODCACHE="${GOMODCACHE:-"${SRC}/.cache/go"}"
-    export GOTMPDIR="${GOTMPDIR:-"${SRC}/.cache/go"}"
+    export CACHE_DIR="${CACHE_DIR:-"@CACHE_DIR@/cache"}"
+
+    export CARGO_HOME="${CARGO_HOME:-"${CACHE_DIR}/cargo"}"
+    export GOCACHE="${GOCACHE:-"${CACHE_DIR}/go"}"
+    export GOMODCACHE="${GOMODCACHE:-"${CACHE_DIR}/go"}"
     export GOPATH="${GOPATH:-"${SRC}"}"
     export MESON_PACKAGE_CACHE_DIR="${SRC}"
-    export ZIG_LOCAL_CACHE_DIR="${SRC}/.cache/zig"
-    export ZIG_GLOBAL_CACHE_DIR="${SRC}/.cache/zig"
-    export npm_config_cache="${SRC}/.cache/npm"
+    export ZIG_LOCAL_CACHE_DIR="${CACHE_DIR}/zig"
+    export ZIG_GLOBAL_CACHE_DIR="${CACHE_DIR}/zig"
+    export npm_config_cache="${CACHE_DIR}/npm"
+    export CCACHE_DIR="${CCACHE_DIR:-"${CACHE_DIR}/ccache"}"
 
     export CGO_LDFLAGS="${LDFLAGS}"
     export CGO_CFLAGS="${CFLAGS}"
