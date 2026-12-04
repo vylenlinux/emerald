@@ -60,7 +60,7 @@ _emerald_opts() {
         remove | purge) opts="-y --yes -h --help -v --verbose --root=" ;;
         deplist) opts="-q --quick --exclude=" ;;
         redeps) opts="-w --world -f --fix" ;;
-        cache) opts="-p --pkg -s --src" ;;
+        cache) opts="-p --pkg -s --src -c --cache" ;;
         info) opts="--field=" ;;
     esac
 

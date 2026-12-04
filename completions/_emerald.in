@@ -19,7 +19,7 @@ _emerald() {
         'remove:remove installed ports'
         'deplist:print all dependencies for ports'
         'redeps:find redundant dependencies'
-        'cache:clean packages and sources cache'
+        'cache:clean packages, sources and build cache'
         'cat:print build script of a port'
         'config:print @PROJECT_NAME@ config'
         'dependent:print reverse dependencies'
@@ -208,7 +208,8 @@ _emerald() {
                 cache)
                     _arguments \
                         '(-p --pkg)'{-p,--pkg}'[clean packages cache only]' \
-                        '(-s --src)'{-s,--src}'[clean sources cache only]' && ret=0
+                        '(-s --src)'{-s,--src}'[clean sources cache only]' \
+                        '(-c --cache)'{-c,--cache}'[clean build cache only]' && ret=0
                 ;;
 
                 info)

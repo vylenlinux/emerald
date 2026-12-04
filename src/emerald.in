@@ -14,6 +14,7 @@ ALIAS_FILE="${ALIAS_FILE:-@SYSCONFDIR@/@PROJECT_NAME@.alias}"
 # default value from pkgbuild
 SOURCE_DIR="@CACHE_DIR@/sources"
 PACKAGE_DIR="@CACHE_DIR@/packages"
+BUILD_CACHE_DIR="@CACHE_DIR@/cache"
 CURL_OPTS=""
 COMPRESSION_MODE="xz"
 NO_STRIP="no"
@@ -349,12 +350,25 @@ emerald_cache() {
 
     clean_pkg=1
     clean_src=1
+    clean_cache=1
 
     case "${1:-}" in
-        "") : ;;  # default: clean both
+        "") : ;;  # default: clean all caches
 
-        -p | --pkg) clean_src=0 ;;
-        -s | --src) clean_pkg=0 ;;
+        -p | --pkg)
+            clean_src=0
+            clean_cache=0
+        ;;
+
+        -s | --src)
+            clean_pkg=0
+            clean_cache=0
+        ;;
+
+        -c | --cache)
+            clean_pkg=0
+            clean_src=0
+        ;;
 
         -h | --help)
             cat <<'EOF'
@@ -362,9 +376,10 @@ Usage:
     @PROJECT_NAME@ cache <arg>
 
 Options:
-    (no args)  clean packages AND sources cache
+    (no args)  clean packages, sources AND build cache
     -p, --pkg  clean packages cache only
     -s, --src  clean sources cache only
+    -c, --cache clean build cache only
 EOF
             return 0
         ;;
@@ -378,6 +393,8 @@ EOF
     # Internal lists (compact with | separator)
     all_pkg=""
     all_src=""
+    all_cache=""
+
     keep_pkg=""
     keep_src=""
 
@@ -389,6 +406,11 @@ EOF
     # Scan source cache
     if [ "$clean_src" -eq 1 ]; then
         all_src=$(find "$SOURCE_DIR" -type f -printf '%f\n' 2>/dev/null | paste -sd '|' -)
+    fi
+
+    # Scan build cache
+    if [ "$clean_cache" -eq 1 ]; then
+        all_cache=$(find "$BUILD_CACHE_DIR" -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | paste -sd '|' -)
     fi
 
     # Scan PKGDB to determine what to keep
@@ -422,15 +444,21 @@ EOF
 
     to_remove_pkg=""
     to_remove_src=""
+    to_remove_cache=""
 
     [ "$clean_pkg" -eq 1 ] && to_remove_pkg=$(diff_lists "$all_pkg" "$keep_pkg")
     [ "$clean_src" -eq 1 ] && to_remove_src=$(diff_lists "$all_src" "$keep_src")
+    [ "$clean_cache" -eq 1 ] && to_remove_cache="$all_cache"
 
     show_list "$to_remove_pkg" "$PACKAGE_DIR"
     show_list "$to_remove_src" "$SOURCE_DIR"
 
+    if [ -n "$to_remove_cache" ]; then
+        printf "Total size %s: %s\n\n" "${BUILD_CACHE_DIR##*/}" "$(du -sh "$BUILD_CACHE_DIR" 2>/dev/null | awk '{print $1;}')"
+    fi
+
     # Nothing to remove?
-    if [ -z "$to_remove_pkg" ] && [ -z "$to_remove_src" ]; then
+    if [ -z "$to_remove_pkg" ] && [ -z "$to_remove_src" ] && [ -z "$to_remove_cache" ]; then
         msg_info "Cache is already clean."
         return 0
     fi
@@ -440,6 +468,7 @@ EOF
     # delete in parallel
     [ -z "$to_remove_pkg" ] || printf '%s' "$to_remove_pkg" | tr '|' '\n' | xargs -P "$(nproc)" -I{} rm -f "$PACKAGE_DIR/{}"
     [ -z "$to_remove_src" ] || printf '%s' "$to_remove_src" | tr '|' '\n' | xargs -P "$(nproc)" -I{} rm -f "$SOURCE_DIR/{}"
+    [ -z "$to_remove_cache" ] || printf '%s' "$to_remove_cache" | tr '|' '\n' | xargs -P "$(nproc)" -I{} rm -rf -- "$BUILD_CACHE_DIR/{}"
 
     msg_info "Old caches removed!"
 }

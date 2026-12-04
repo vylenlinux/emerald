@@ -21,7 +21,7 @@ complete -c @PROJECT_NAME@ -n __fish_use_subcommand -a sysup -d 'full system upg
 complete -c @PROJECT_NAME@ -n __fish_use_subcommand -a remove -d 'remove installed ports'
 complete -c @PROJECT_NAME@ -n __fish_use_subcommand -a deplist -d 'print all dependencies for ports'
 complete -c @PROJECT_NAME@ -n __fish_use_subcommand -a redeps -d 'find redundant dependencies'
-complete -c @PROJECT_NAME@ -n __fish_use_subcommand -a cache -d 'clean packages and sources cache'
+complete -c @PROJECT_NAME@ -n __fish_use_subcommand -a cache -d 'clean packages, sources and build cache'
 complete -c @PROJECT_NAME@ -n __fish_use_subcommand -a cat -d 'print build script of a port'
 complete -c @PROJECT_NAME@ -n __fish_use_subcommand -a config -d 'print @PROJECT_NAME@ config'
 complete -c @PROJECT_NAME@ -n __fish_use_subcommand -a dependent -d 'print reverse dependencies'
@@ -135,6 +135,7 @@ complete -c @PROJECT_NAME@ -n '__fish_seen_subcommand_from redeps' -s f -l fix -
 
 complete -c @PROJECT_NAME@ -n '__fish_seen_subcommand_from cache' -s p -l pkg -d 'clean packages cache only'
 complete -c @PROJECT_NAME@ -n '__fish_seen_subcommand_from cache' -s s -l src -d 'clean sources cache only'
+complete -c @PROJECT_NAME@ -n '__fish_seen_subcommand_from cache' -s c -l cache -d 'clean build cache only'
 
 complete -c @PROJECT_NAME@ -n '__fish_seen_subcommand_from info' -l field -r -x -a 'description maintainer homepage path name version release commit installed aliased masked depends conflicts required-by' -d 'print only this field'
 

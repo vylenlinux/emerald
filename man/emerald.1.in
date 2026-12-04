@@ -184,7 +184,7 @@ Remove redundant port dependencies and world entries. Requires root privileges.
 .RE
 .TP
 .B cache
-Clean both the packages and sources caches.
+Clean the packages, sources, and build caches.
 .RS
 .TP
 .B -p, --pkg
@@ -192,6 +192,9 @@ Clean only the packages cache.
 .TP
 .B -s, --src
 Clean only the sources cache.
+.TP
+.B -c, --cache
+Clean only the build cache.
 .RE
 .TP
 .B cat PORT
