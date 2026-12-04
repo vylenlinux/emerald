@@ -733,10 +733,10 @@ pkg_clean() {
         fi
 
         if [ -d "$WORK_DIR/$name" ]; then
-        	KEEP_WORK=no
-        	pkg_cleanup
+            KEEP_WORK=no
+            pkg_cleanup
 
-        	msg_info "Work directory removed: $WORK_DIR/$name"
+            msg_info "Work directory removed: $WORK_DIR/$name"
         fi
     done
 }
