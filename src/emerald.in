@@ -924,7 +924,7 @@ Options:
                                    --exclude=*  exclude dependencies, comma separated
                                    --no-backup  skip backup when upgrading package
 
-    sysup                  <arg>   full system upgrade (use pkgbuild arg, except '-i', '-r'  & '-u')
+    sysup                  <arg>   full system upgrade/downgrade to repo versions (use pkgbuild arg, except '-i', '-r'  & '-u')
                                    -c           ignore conflict when installing package
                                    -f           force rebuild package
                                    -m           skip checksum checking
@@ -1569,6 +1569,23 @@ version_compare() {
     printf '%s\n%s\n' "$1" "$2" | LC_ALL=C sort -VC && return 1 || return 2
 }
 
+is_downgrade() {
+    _id_iv="${1%-*}"
+    _id_ir="${1#*-}"
+    _id_pv="${2%-*}"
+    _id_pr="${2#*-}"
+
+    if [ "$_id_pv" != "$_id_iv" ]; then
+        version_compare "$_id_pv" "$_id_iv"
+    elif [ "$_id_pr" != "$_id_ir" ]; then
+        version_compare "$_id_pr" "$_id_ir"
+    else
+        return 1
+    fi
+
+    [ "$?" -eq 1 ]
+}
+
 check_outdated() {
     _MASKED_LIST=$(awk '!/^[[:space:]]*$/ && !/^#/ {
         printf "%s ", $0;
@@ -1616,18 +1633,8 @@ check_outdated() {
     }' | while IFS='#' read -r name ivr pvr; do
         NEW_INSTALLED=0
 
-        pversion="${pvr%-*}"
-        prelease="${pvr#*-}"
-
-        iversion="${ivr%-*}"
-        irelease="${ivr#*-}"
-
-        if [ "$pversion" != "$iversion" ]; then
-            version_compare "$pversion" "$iversion"
-            [ "$?" -ne 1 ] || NEW_INSTALLED=1
-        elif [ "$prelease" != "$irelease" ]; then
-            version_compare "$prelease" "$irelease"
-            [ "$?" -ne 1 ] || NEW_INSTALLED=1
+        if is_downgrade "$ivr" "$pvr"; then
+            NEW_INSTALLED=1
         fi
 
         MASKED=0
@@ -1652,7 +1659,7 @@ emerald_outdated() {
     printf '%s\n' "$out" | while IFS='#' read -r pname oldver newver newins masked; do
         unset ii
 
-        [ "$newins" = 1 ] && ii=" [newer installed]"
+        [ "$newins" = 1 ] && ii=" [downgrade]"
         [ "$masked" = 1 ] && ii="$ii [masked]"
 
         printf "%s %s => %s%s\n" "$pname" "$oldver" "$newver" "$ii"
@@ -2021,16 +2028,27 @@ emerald_sync() {
     portsync "$@"
 }
 
-# do_upgrade_install - resolve deps for $1, confirm, install/upgrade set
-# and run trigger + summary. Shared by 'emerald_sysup' and 'emerald_upgrade'.
-# Args: $1  space separated list of target ports to upgrade/install
-# Reads (set by caller): $NO_DEP, $EXOPT, $NOCONFIRM, $OPTS
-# Returns: 0 on success, 1 if any package failed
+add_upgrade_entry() {
+    pversion="$(get_version "$1")"
+    iversion="$(get_iversion "$1")"
+
+    if is_downgrade "$iversion" "$pversion"; then
+        install_msg="$install_msg downgrade#$1#$pversion#$iversion"
+        DOWNPKG=$(( DOWNPKG + 1 ))
+
+        return 0
+    fi
+
+    install_msg="$install_msg upgrade#$1#$pversion#$iversion"
+    UPGPKG=$(( UPGPKG + 1 ))
+}
+
 do_upgrade_install() {
     targets="$1"
     install_msg="ACTION#PORTNAME#VERSION#INSTALLED"
 
     UPGPKG=0
+    DOWNPKG=0
     NEWPKG=0
 
     case "$NO_DEP" in
@@ -2038,10 +2056,8 @@ do_upgrade_install() {
             printf "\n"
 
             for dd in $targets; do
-                install_msg="$install_msg upgrade#$dd#$(get_version "$dd")#$(get_iversion "$dd")"
-
+                add_upgrade_entry "$dd"
                 WILL_INSTALL="$WILL_INSTALL $dd"
-                UPGPKG=$(( UPGPKG + 1 ))
             done
         ;;
 
@@ -2052,10 +2068,8 @@ do_upgrade_install() {
             for d in $DEP; do
                 case " $targets " in
                     *" $d "*)
-                        install_msg="$install_msg upgrade#$d#$(get_version "$d")#$(get_iversion "$d")"
-
+                        add_upgrade_entry "$d"
                         WILL_INSTALL="$WILL_INSTALL $d"
-                        UPGPKG=$(( UPGPKG + 1 ))
                     ;;
 
                     *)
@@ -2073,7 +2087,7 @@ do_upgrade_install() {
 
     printf "%s\n" "$install_msg" | tr ' ' '\n' | tr '#' ' ' | column -t
     printf "\n"
-    printf "( %s upgrade, %s new install )\n" "$UPGPKG" "$NEWPKG"
+    printf "( %s upgrade, %s downgrade, %s new install )\n" "$UPGPKG" "$DOWNPKG" "$NEWPKG"
     printf "\n"
 
     if [ "$NOCONFIRM" != 1 ]; then
@@ -2154,14 +2168,8 @@ emerald_sysup() {
     printf "Checking for outdated packages...\n"
     PKG_OUTDATE=$(check_outdated)
 
-    # Filter out masked and "newer installed" (format: name#ivr#pvr#newer#masked)
-    while IFS='#' read -r _p _ivr _pvr _new _masked; do
+    while IFS='#' read -r _p _ _ _ _masked; do
         [ "$_masked" = 1 ] && continue
-
-        if [ "$_new" = 1 ]; then
-            msg_warning "$_p: installed version ($_ivr) is newer than repo ($_pvr), skipping."
-            continue
-        fi
 
         ii="$ii $_p"
     done <<EOF
