@@ -34,7 +34,7 @@ Print the package database directory and exit.
 .B --root=PATH
 Install into PATH instead of the system root.
 .SH FILES
-The package database location is determined by Emerald's package metadata and can be queried with \fB--print-db-dir\fR. Configuration files may receive the configured \fB.@EPKGNEW_EXT@\fR suffix during upgrades.
+The package database location is determined by Emerald's package metadata and can be queried with \fB--print-db-dir\fR. Configuration files may receive the configured \fB@EPKGNEW_EXT@\fR suffix during upgrades.
 .SH EXIT STATUS
 Zero on success; non-zero on invalid archives, conflicts, missing dependencies, permission errors, or installation failure.
 .SH SEE ALSO

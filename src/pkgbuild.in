@@ -657,7 +657,7 @@ pkg_package() {
         compress_info_man_pages
 
         for FILE in $backup; do
-            mv "$FILE" "$FILE.@EPKGNEW_EXT@" || {
+            mv "$FILE" "$FILE@EPKGNEW_EXT@" || {
                 msg_error "Failed to backup file: $FILE"
                 abort 1
             }
@@ -665,16 +665,8 @@ pkg_package() {
 
         [ "$FORCE_REBUILD" = "yes" ] && rm -f "$PACKAGE_DIR/$PKG_NAME"
 
-        case "$COMPRESSION_MODE" in
-            xz) COMPRESS="xz -T0" ;;
-            gz) COMPRESS="gzip -9" ;;
-            bz2) COMPRESS="bzip2" ;;
-            lz4) COMPRESS="lz4" ;;
-            zstd) COMPRESS="zstd -19 -T0" ;;
-        esac
-
         # shellcheck disable=SC2035
-        tar -c -I "$COMPRESS" -f "$PACKAGE_DIR/$PKG_NAME" * || {
+        tar -c -I 'xz -T0' -f "$PACKAGE_DIR/$PKG_NAME" * || {
             rm -f "$PACKAGE_DIR/$PKG_NAME"
             msg_error "Packaging failed: $PKG_NAME"
 
@@ -685,7 +677,7 @@ pkg_package() {
         _tar_list=$(tar --quoting-style=literal -tvf "$PACKAGE_DIR/$PKG_NAME")
         printf '%s\n' "$_tar_list" | sort -k 6
 
-        msg_info "Packaging success: $PKG_NAME ($(ls -lh "$PACKAGE_DIR/$PKG_NAME" | awk '{print $5;}'))"
+        msg_info "Packaging success: $PKG_NAME ($(du -sh "$PACKAGE_DIR/$PKG_NAME" 2>/dev/null | awk '{print $1;}'))"
     cd - >/dev/null || return 1
 
     [ -f "${PKGFILES_FILE}" ] || pkg_gen_pkgfiles "$_tar_list"
@@ -898,6 +890,7 @@ parse_opts() {
             -w | --keep-work) KEEP_WORK=yes ;;
             -p | --pkgfiles) GEN_PKGFILES=yes ;;
             -h | --help) SHOW_HELP=yes ;;
+            -S | --show-config) SHOW_CONFIG=yes ;;
             -C | --clean) CLEANUP=yes ;;
             --no-backup) OPTS="$OPTS $1" ;;
             --root=*) OPTS="$OPTS $1" ;;
@@ -946,6 +939,27 @@ Global options:
 EOF
 }
 
+show_config() {
+    printf 'CFLAGS: %s\n' "$CFLAGS"
+    printf 'CXXFLAGS: %s\n' "$CXXFLAGS"
+    printf 'FCFLAGS: %s\n' "$FCFLAGS"
+    printf 'FFLAGS: %s\n' "$FFLAGS"
+    printf 'MAKEFLAGS: %s\n' "$MAKEFLAGS"
+    printf 'LDFLAGS: %s\n' "$LDFLAGS"
+    printf 'RUSTFLAGS: %s\n' "$RUSTFLAGS"
+    printf 'CURL_OPTS: %s\n' "$CURL_OPTS"
+    printf 'NO_STRIP: %s\n' "$NO_STRIP"
+    printf 'IGNORE_CHECKSUM: %s\n' "$IGNORE_CHECKSUM"
+    printf 'KEEP_LIBTOOL: %s\n' "$KEEP_LIBTOOL"
+    printf 'KEEP_LOCALE: %s\n' "$KEEP_LOCALE"
+    printf 'KEEP_MAN: %s\n' "$KEEP_MAN"
+    printf 'KEEP_INFO: %s\n' "$KEEP_INFO"
+    printf 'KEEP_DOC: %s\n' "$KEEP_DOC"
+    printf 'KEEP_HELP: %s\n' "$KEEP_HELP"
+    printf 'SOURCE_DIR: %s\n' "$SOURCE_DIR"
+    printf 'PACKAGE_DIR: %s\n' "$PACKAGE_DIR"
+}
+
 main() {
     parse_opts "$@"
 
@@ -967,6 +981,11 @@ main() {
         exit 0
     fi
 
+    if [ "$SHOW_CONFIG" = "yes" ]; then
+        show_config
+        exit 0
+    fi
+
     check_dir "$SOURCE_DIR" "$PACKAGE_DIR" "$WORK_DIR"
 
     [ -f "$PKGBUILD_BSCRIPT" ] || {
@@ -978,14 +997,7 @@ main() {
     . ./"$PKGBUILD_BSCRIPT"
     check_build_script
 
-    case "$COMPRESSION_MODE" in
-        gz | bz2 | xz | lz4 | zstd) PKG_NAME="$name-$version-$release.epkg.tar.$COMPRESSION_MODE" ;;
-
-        *)
-            msg_error "Invalid compression mode: $COMPRESSION_MODE"
-            exit 1
-        ;;
-    esac
+    PKG_NAME="$name-$version-$release.epkg.tar.xz"
 
     # generate @PKGFILES_FILE@
     if [ "$GEN_PKGFILES" = "yes" ]; then
@@ -1075,7 +1087,6 @@ SOURCE_DIR="@CACHE_DIR@/sources"
 PACKAGE_DIR="@CACHE_DIR@/packages"
 WORK_DIR="@CACHE_DIR@/work"
 CURL_OPTS=""
-COMPRESSION_MODE="xz"
 NO_STRIP="no"
 IGNORE_CHECKSUM="no"
 KEEP_LIBTOOL="no"

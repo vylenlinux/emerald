@@ -1,6 +1,2 @@
-option('ports-dir',      type: 'string',  value: '/usr/ports')
-option('cache-dir',      type: 'string',  value: '/var/cache/emerald')
-option('state-dir',      type: 'string',  value: '/var/lib/emerald')
-option('man',            type: 'boolean', value: true)
-option('completions',    type: 'boolean', value: true)
-option('search-dirs',    type: 'string',  value: '/usr/bin /usr/lib')
+option('man',         type: 'boolean', value: true)
+option('completions', type: 'boolean', value: true)

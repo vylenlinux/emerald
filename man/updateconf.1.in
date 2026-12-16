@@ -5,7 +5,7 @@ updateconf \- merge new package configuration files
 .B updateconf
 .SH DESCRIPTION
 .B updateconf
-finds configuration files below \fB/etc\fR with the configured new-file suffix (normally \fB.@EPKGNEW_EXT@\fR), displays a unified diff against the current file, and interactively lets the administrator update, discard, edit, or keep both files. It requires root privileges.
+finds configuration files below \fB/etc\fR with the configured new-file suffix (normally \fB@EPKGNEW_EXT@\fR), displays a unified diff against the current file, and interactively lets the administrator update, discard, edit, or keep both files. It requires root privileges.
 .PP
 If the current file does not exist, the new file is removed. Identical files are also removed automatically.
 .SH INTERACTIVE ACTIONS

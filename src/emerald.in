@@ -15,16 +15,6 @@ ALIAS_FILE="${ALIAS_FILE:-@SYSCONFDIR@/@PROJECT_NAME@.alias}"
 SOURCE_DIR="@CACHE_DIR@/sources"
 PACKAGE_DIR="@CACHE_DIR@/packages"
 BUILD_CACHE_DIR="@CACHE_DIR@/cache"
-CURL_OPTS=""
-COMPRESSION_MODE="xz"
-NO_STRIP="no"
-IGNORE_CHECKSUM="no"
-KEEP_DOC="no"
-KEEP_LIBTOOL="no"
-KEEP_LOCALE="yes"
-KEEP_MAN="yes"
-KEEP_INFO="yes"
-KEEP_HELP="no"
 NO_COLOR="no"
 
 load_colors() {
@@ -423,7 +413,7 @@ EOF
         # Keep packages - use get_iversion function
         if [ "$clean_pkg" -eq 1 ]; then
             pvr=$(get_iversion "$portname")
-            [ -z "$pvr" ] || package="${portname}-${pvr}.epkg.tar.${COMPRESSION_MODE}"
+            [ -z "$pvr" ] || package="${portname}-${pvr}.epkg.tar.xz"
 
             keep_pkg="${keep_pkg}${keep_pkg:+|}$package"
         fi
@@ -485,31 +475,11 @@ emerald_cat() {
 }
 
 emerald_config() {
-    printf '%bMAINOPTS:%b %s\n' "$COLOR5" "$CRESET" "$MAINOPTS"
     printf '%bREPO_FILE:%b %s\n' "$COLOR5" "$CRESET" "$REPO_FILE"
     printf '%bMASK_FILE:%b %s\n' "$COLOR5" "$CRESET" "$MASK_FILE"
     printf '%bALIAS_FILE:%b %s\n' "$COLOR5" "$CRESET" "$ALIAS_FILE"
     printf '%bCONFIG_FILE:%b %s\n' "$COLOR5" "$CRESET" "$CONFIG_FILE"
-    printf '%bCFLAGS:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR2" "$CFLAGS" "$CRESET"
-    printf '%bCXXFLAGS:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR2" "$CXXFLAGS" "$CRESET"
-    printf '%bFCFLAGS:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR2" "$FCFLAGS" "$CRESET"
-    printf '%bFFLAGS:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR2" "$FFLAGS" "$CRESET"
-    printf '%bMAKEFLAGS:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR2" "$MAKEFLAGS" "$CRESET"
-    printf '%bLDFLAGS:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR2" "$LDFLAGS" "$CRESET"
-    printf '%bRUSTFLAGS:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR2" "$RUSTFLAGS" "$CRESET"
-    printf '%bCURL_OPTS:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$CURL_OPTS" "$CRESET"
-    printf '%bCOMPRESSION_MODE:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$COMPRESSION_MODE" "$CRESET"
-    printf '%bNO_STRIP:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$NO_STRIP" "$CRESET"
-    printf '%bNO_COLOR:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$NO_COLOR" "$CRESET"
-    printf '%bIGNORE_CHECKSUM:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$IGNORE_CHECKSUM" "$CRESET"
-    printf '%bKEEP_LIBTOOL:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$KEEP_LIBTOOL" "$CRESET"
-    printf '%bKEEP_LOCALE:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$KEEP_LOCALE" "$CRESET"
-    printf '%bKEEP_MAN:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$KEEP_MAN" "$CRESET"
-    printf '%bKEEP_INFO:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$KEEP_INFO" "$CRESET"
-    printf '%bKEEP_DOC:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$KEEP_DOC" "$CRESET"
-    printf '%bKEEP_HELP:%b %b%s%b\n' "$COLOR5" "$CRESET" "$COLOR4" "$KEEP_HELP" "$CRESET"
-    printf '%bSOURCE_DIR:%b %s\n' "$COLOR5" "$CRESET" "$SOURCE_DIR"
-    printf '%bPACKAGE_DIR:%b %s\n\n' "$COLOR5" "$CRESET" "$PACKAGE_DIR"
+    printf '%bNO_COLOR:%b %b%s%b\n\n' "$COLOR5" "$CRESET" "$COLOR4" "$NO_COLOR" "$CRESET"
     printf '%bPORT_REPO:%b\n' "$COLOR5" "$CRESET"
 
     for i in $PORT_REPO; do
