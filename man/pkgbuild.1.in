@@ -49,6 +49,9 @@ Keep the working directory.
 .B -C, --clean
 Remove downloaded sources and prebuilt packages.
 .TP
+.B -S, --show-config
+Show current configuration.
+.TP
 .B -h, --help
 Show help.
 .TP

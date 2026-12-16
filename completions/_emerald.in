@@ -308,6 +308,7 @@ _pkgbuild() {
         '(-p --pkgfiles)'{-p,--pkgfiles}'[generate package file list]' \
         '(-w --keep-work)'{-w,--keep-work}'[keep working directory]' \
         '(-C --clean)'{-C,--clean}'[remove downloaded sources and prebuilt packages]' \
+        '(-S --show-config)'{-S,--show-config}'[show current configuration]' \
         '(-h --help)'{-h,--help}'[show help message]' \
         '--config=[use custom config file]:config file:_files' \
         '--srcdir=[use custom source directory]:directory:_directories' \

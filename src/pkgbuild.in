@@ -929,6 +929,7 @@ Options:
     -w, --keep-work        keep working directory
     -h, --help             show this help message
     -C, --clean            remove downloaded sources and prebuilt packages
+    -S, --show-config      show current configuration
 
 Global options:
     --config=<config>      use custom config file
