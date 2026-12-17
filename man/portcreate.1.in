@@ -11,7 +11,7 @@ creates a port directory containing the configured build script template. The ge
 .SH OPTIONS
 .TP
 .B -b BUILDER
-Select the build system. Supported values are \fBautotools\fR (default), \fBmeson\fR, \fBcmake\fR, \fBgo\fR, \fBpython\fR, and \fBrush\fR.
+Select the build system. Supported values are \fBautotools\fR (default), \fBmeson\fR, \fBcmake\fR, \fBgo\fR, \fBpython\fR, \fBrush\fR, and \fBgpep517\fR.
 .TP
 .B -h
 Show help.
