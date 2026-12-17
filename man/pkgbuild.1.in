@@ -67,6 +67,9 @@ Override the package cache directory.
 .B --workdir=PATH
 Override the working directory.
 .TP
+.B --root=PATH
+Install or remove files relative to an alternate root directory.
+.TP
 .B --no-backup
 Do not back up configuration files during an upgrade.
 .SH FILES
