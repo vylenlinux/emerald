@@ -83,11 +83,11 @@ toolchain_rebuild() {
             # Force rebuild of package
             @PROJECT_NAME@ build -f "$name" || exit 1
 
-            # Record package as rebuilt (prevents duplicate builds)
-            printf "%s\n" "$tc" >> "$LIST"
-
             # Install rebuilt package to system
             @PROJECT_NAME@ install -r "$name" || exit 1
+
+            # Record package as rebuilt (prevents duplicate builds)
+            printf "%s\n" "$tc" >> "$LIST" || exit 1
         }
     done
 
@@ -121,11 +121,11 @@ base_rebuild() {
             # Force rebuild of package
             @PROJECT_NAME@ build -f "$pkg" || exit 1
 
-            # Record package as rebuilt (prevents duplicate builds)
-            printf "%s\n" "$pkg" >> "$LIST"
-
             # Install rebuilt package to system
             @PROJECT_NAME@ install -r "$pkg" || exit 1
+
+            # Record package as rebuilt (prevents duplicate builds)
+            printf "%s\n" "$pkg" >> "$LIST" || exit 1
         }
     done
 
