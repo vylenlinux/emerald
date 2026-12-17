@@ -194,7 +194,9 @@ sync_repo() {
     }
 
     # Optional pruning
-    [ "$PRUNE" -ne 1 ] || prune_local
+    if [ "$PRUNE" -eq 1 ]; then
+        prune_local || return 1
+    fi
 
     msg_info "${port_dir} ports synced in $repo_dir"
     return 0
