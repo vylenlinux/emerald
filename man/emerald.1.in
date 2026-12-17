@@ -53,7 +53,6 @@ Remove downloaded sources and prebuilt packages.
 .B --log
 Log the build process.
 .TP
-.TP
 .B install PORT...
 Build and install ports using \fBpkgbuild\fR.
 .RS
@@ -88,7 +87,6 @@ Exclude comma-separated dependencies.
 .B --no-backup
 Skip backup when reinstalling packages.
 .TP
-.TP
 .B upgrade PORT...
 Upgrade ports using \fBpkgbuild\fR.
 .RS
@@ -120,7 +118,6 @@ Exclude comma-separated dependencies.
 .B --no-backup
 Skip backup when upgrading packages.
 .TP
-.TP
 .B sysup [ARG]
 Perform a full system upgrade using \fBpkgbuild\fR while respecting masks.
 .RS
@@ -151,7 +148,6 @@ Exclude comma-separated dependencies.
 .TP
 .B --no-backup
 Skip backup when upgrading packages.
-.TP
 .TP
 .B remove PORT...
 Remove installed ports using \fBpkgdel\fR.

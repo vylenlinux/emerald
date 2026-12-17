@@ -18,9 +18,6 @@ Temporary build directory. Default is the configured cache directory followed by
 .B CURL_OPTS
 Additional options passed to curl when fetching sources.
 .TP
-.B COMPRESSION_MODE
-Package compression method, normally \fBxz\fR.
-.TP
 .B NO_STRIP
 Set to \fByes\fR to disable stripping binaries.
 .TP
@@ -37,7 +34,6 @@ Set to \fByes\fR to disable colored output.
 Compiler, linker, and parallel-build settings exported to build scripts.
 .SH EXAMPLE
 .nf
-COMPRESSION_MODE="xz"
 KEEP_DOC="yes"
 KEEP_MAN="yes"
 NO_COLOR="yes"
