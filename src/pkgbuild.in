@@ -331,8 +331,8 @@ pkg_checksum() {
                 abort 1
             }
 
-            diff -U 0 "${CHECKSUMS_FILE}" "$TMP_CHECKSUM" | sed \
-                -e '/---/d;/+++/d;/@@/d' \
+            diff -U 0 "$CHECKSUMS_FILE" "$TMP_CHECKSUM" | sed \
+                -e '/^--- /d;/^+++ /d;/^@@ /d' \
                 -e 's/^+/ new    : /' \
                 -e 's/^-/ missing: /' \
             > "$DIFF_CHECKSUM" || {
@@ -582,11 +582,7 @@ compress_info_man_pages() {
     find . -type f \( \
         -path "*/share/man/*" -o \
         -path "*/share/info/*" \
-    \) | while read -r file; do
-        if [ "$file" = "${file%%.gz}" ]; then
-            gzip -9 -f "$file"
-        fi
-    done
+    \) ! -name '*.gz' -exec gzip -9 -f {} +
 
     find . -type l -path "*/share/man/*" | while read -r file; do
         FILE="${file%%.gz}.gz"
@@ -725,14 +721,14 @@ pkg_clean() {
             rm -f "$i.partial"
             msg_info "File removed: $i.partial"
         fi
-
-        if [ -d "$WORK_DIR/$name" ]; then
-            KEEP_WORK=no
-            pkg_cleanup
-
-            msg_info "Work directory removed: $WORK_DIR/$name"
-        fi
     done
+
+    if [ -d "$WORK_DIR/$name" ]; then
+        KEEP_WORK=no
+        pkg_cleanup
+
+        msg_info "Work directory removed: $WORK_DIR/$name"
+    fi
 }
 
 check_build_script() {
@@ -900,7 +896,7 @@ parse_opts() {
             --workdir=*) CUSTOM_WORK_DIR="${1#*=}" ;;
 
             *)
-                msg_info "Invalid ${0##*/} option! ($1)"
+                msg_error "Invalid ${0##*/} option! ($1)"
                 exit 1
             ;;
         esac
@@ -964,6 +960,12 @@ show_config() {
 main() {
     parse_opts "$@"
 
+    # show usage
+    if [ "$SHOW_HELP" = "yes" ]; then
+        help
+        exit 0
+    fi
+
     [ -f "$PKGBUILD_CONF" ] || {
         msg_error "Config file not found: $PKGBUILD_CONF"
         exit 1
@@ -975,12 +977,6 @@ main() {
     [ -z "$CUSTOM_SOURCE_DIR" ] || SOURCE_DIR="$CUSTOM_SOURCE_DIR"
     [ -z "$CUSTOM_PACKAGE_DIR" ] || PACKAGE_DIR="$CUSTOM_PACKAGE_DIR"
     [ -z "$CUSTOM_WORK_DIR" ] || WORK_DIR="$CUSTOM_WORK_DIR"
-
-    # show usage
-    if [ "$SHOW_HELP" = "yes" ]; then
-        help
-        exit 0
-    fi
 
     if [ "$SHOW_CONFIG" = "yes" ]; then
         show_config
