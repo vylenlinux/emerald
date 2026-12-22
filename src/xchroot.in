@@ -247,6 +247,12 @@ mount_if_needed dev -o bind /dev || {
     exit 1
 }
 
+# a shared /dev would propagate the devpts and shm mounts below back to the host
+mount --make-private "$TARGET/dev" || {
+    msg_error "Failed to make /dev private"
+    exit 1
+}
+
 mount_if_needed dev/pts -t devpts devpts -o gid=5,mode=620 || {
     msg_error "Failed to mount /dev/pts"
     exit 1
