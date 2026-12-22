@@ -419,6 +419,7 @@ pkg_unpack() {
     PKG="$WORK_DIR/$name/pkg"
 
     umask 022
+    WORK_OWNED=yes
 
     # shellcheck disable=SC2115
     rm -rf "$WORK_DIR/$name"
@@ -553,10 +554,11 @@ strip_files() {
         printf '%s\n' "$1" | grep -Eq "$nostrip_ere"
     }
 
-    find . -type f -printf '%P\n' 2>/dev/null | while read -r binary; do
+    find . -type f -exec file -N -i -F '|' {} + 2>/dev/null | while IFS='|' read -r binary mime; do
+        binary="${binary#./}"
         should_skip "$binary" && continue
 
-        case "$(file -bi "$binary")" in
+        case "$mime" in
             # Libraries (.so) | PIE executables
             *application/x-sharedlib* | *application/x-pie-executable*) "${CROSS_COMPILE}strip" --strip-unneeded "$binary" 2>/dev/null ;;
 
@@ -584,19 +586,14 @@ compress_info_man_pages() {
         -path "*/share/info/*" \
     \) ! -name '*.gz' -exec gzip -9 -f {} +
 
-    find . -type l -path "*/share/man/*" | while read -r file; do
-        FILE="${file%%.gz}.gz"
-
-        TARGET="$(readlink "$file")"
-        TARGET="${TARGET##*/}"
-        TARGET="${TARGET%%.gz}.gz"
-
-        DIR="${FILE%/*}"
+    find . -type l ! -xtype d \( \
+        -path "*/share/man/*" -o \
+        -path "*/share/info/*" \
+    \) | while IFS= read -r file; do
+        target=$(readlink "$file")
         rm -f "$file"
 
-        if [ -e "$DIR/$TARGET" ]; then
-            ln -sf "$TARGET" "$FILE"
-        fi
+        ln -s "${target%.gz}.gz" "${file%.gz}.gz"
     done
 }
 
@@ -822,7 +819,7 @@ check_dir() {
 }
 
 pkg_cleanup() {
-    if [ "$KEEP_WORK" != "yes" ] && [ -n "$name" ]; then
+    if [ "$WORK_OWNED" = "yes" ] && [ "$KEEP_WORK" != "yes" ] && [ -n "$name" ]; then
         _pkg_work_dir="$WORK_DIR/$name"
         [ -e "$_pkg_work_dir" ] || return 0
 
@@ -838,8 +835,8 @@ interrupted() {
 }
 
 abort() {
-    # Only remove the lock if this process owns it
-    [ "$LOCKED" = "yes" ] && rm -f "$LOCK_FILE"
+    # Only remove the lock (and a half-written package) if this process owns it
+    [ "$LOCKED" = "yes" ] && rm -f "$LOCK_FILE" "$PACKAGE_DIR/$PKG_NAME.partial"
     pkg_cleanup
 
     exit "$1"
@@ -1002,6 +999,25 @@ main() {
         exit 0
     fi
 
+    LOCK_FILE="/tmp/pkgbuild.$name.lock"
+
+    (
+        set -C
+        : > "$LOCK_FILE"
+    ) 2>/dev/null || {
+        if [ -e "$LOCK_FILE" ] || [ -L "$LOCK_FILE" ]; then
+            msg_error "Cannot build same package simultaneously."
+            msg_error "remove '$LOCK_FILE' if no build process for '$name'."
+
+            exit 1
+        fi
+
+        msg_error "Cannot create lock file in '$LOCK_FILE'."
+        exit 1
+    }
+
+    LOCKED=yes
+
     # download source only
     if [ "$DOWNLOAD_ONLY" = "yes" ]; then
         pkg_fetch
@@ -1027,25 +1043,6 @@ main() {
         pkg_clean
         exit 0
     fi
-
-    LOCK_FILE="/tmp/pkgbuild.$name.lock"
-
-    (
-        set -C
-        : > "$LOCK_FILE"
-    ) 2>/dev/null || {
-        if [ -e "$LOCK_FILE" ] || [ -L "$LOCK_FILE" ]; then
-            msg_error "Cannot build same package simultaneously."
-            msg_error "remove '$LOCK_FILE' if no build process for '$name'."
-
-            exit 1
-        fi
-
-        msg_error "Cannot create lock file in '$LOCK_FILE'."
-        exit 1
-    }
-
-    LOCKED=yes
 
     # build package
     if [ -f "$PACKAGE_DIR/$PKG_NAME" ] && [ "$FORCE_REBUILD" != "yes" ]; then
