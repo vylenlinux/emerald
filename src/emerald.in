@@ -18,6 +18,7 @@ BUILD_CACHE_DIR="@CACHE_DIR@/cache"
 NO_COLOR="no"
 
 load_colors() {
+    [ -t 1 ] || return 0
     [ "$NO_COLOR" = "yes" ] && return 0
 
     COLOR1='\033[38;5;1m' # red
@@ -217,7 +218,7 @@ emerald_build() {
 
     while [ -n "$1" ]; do
         case $1 in
-            -i | -u | -r | -g | -p) ;;
+            -i | -u | -r | -g | -p | -y) ;;
             --log) LOG=1 ;;
             -*) OPTS="$OPTS $1" ;;
             *) PKG_NAME="$PKG_NAME $1" ;;
@@ -1818,14 +1819,25 @@ emerald_redeps() {
         fi
 
         _rd_found=0
+        _rd_live=" $(printf '%s ' $deps_i)"
 
         for d in $deps_i; do
+            case "$_rd_live" in
+                *" $d "*) ;;
+                *) continue ;;
+            esac
+
             # resolve the closure of $d once, not once per sibling dependency
             DEP="" # deplist() seeds its output with $DEP
             deplist "$d"
 
             for dd in $deps_i; do
                 [ "$dd" = "$d" ] && continue
+
+                case "$_rd_live" in
+                    *" $dd "*) ;;
+                    *) continue ;;
+                esac
 
                 case " $DEP " in
                     *" $dd "*) found=1 ;;
@@ -1834,7 +1846,9 @@ emerald_redeps() {
 
                 if [ "$found" -eq 1 ]; then
                     printf "[%s] %s (already pulled from %s)\n" "$i" "$dd" "$d"
+
                     _rd_found=1
+                    _rd_live="${_rd_live%% "$dd" *} ${_rd_live#* "$dd" }"
 
                     if [ "$fix" = 1 ]; then
                         deps_file="$PPATH/depends"
