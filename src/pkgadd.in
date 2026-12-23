@@ -9,24 +9,6 @@
 trap "interrupted" 1 2 3 15
 export LC_ALL=C
 
-# Resolve a file path to its absolute physical path without using external 'realpath'
-get_realpath() {
-    case "$1" in
-        */*)
-            _dir="${1%/*}"
-            _file="${1##*/}"
-        ;;
-
-        *)
-            _dir=.
-            _file="$1"
-        ;;
-    esac
-
-    # Use a subshell to avoid changing the current directory permanently
-    (CDPATH='' cd -P -- "$_dir" && printf '%s/%s\n' "$(pwd -P)" "$_file")
-}
-
 interrupted() {
     printf '\n'
     ret 1
@@ -91,7 +73,13 @@ parse_opts() {
             --no-backup) NO_BACKUP=yes ;;
             --print-db-dir) PRINT_DB_DIR=yes ;;
             --root=*) ROOT_DIR="${1#*=}" ;;
-            *.epkg.tar.*) PKG_NAME="$(get_realpath "$1")" ;;
+
+            *.epkg.tar.xz)
+                case "$1" in
+                    /*) PKG_NAME="$1" ;;
+                    *) PKG_NAME="$PWD/$1" ;;
+                esac
+            ;;
 
             *)
                 msg_error "Invalid option! ($1)"
@@ -166,7 +154,7 @@ BASE_PKG_NAME="${PKG_NAME##*/}"
     ret 1
 }
 
-stem="${BASE_PKG_NAME%.epkg.tar.*}"
+stem="${BASE_PKG_NAME%.epkg.tar.xz}"
 release="${stem##*-}"
 stem="${stem%-*}"
 version="${stem##*-}"
