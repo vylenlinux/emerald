@@ -178,7 +178,13 @@ do_pkgconfig() {
             exit 1
         }
 
-        install -Dm644 "$SRC/files/pkgconfig/$_name.pc" -t "${PKG}/usr/lib/pkgconfig/"
+        install -d "$PKG/usr/lib/pkgconfig"
+
+        sed "s|%version%|$version|g" "$_file" > "$PKG/usr/lib/pkgconfig/$name.pc" || {
+            msg_error "Failed to install pkgconfig for $name"
+            exit 1
+        }
+
         msg_info "Installed: /usr/lib/pkgconfig/$_name.pc"
     done
 }
