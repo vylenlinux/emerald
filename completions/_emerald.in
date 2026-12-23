@@ -269,7 +269,7 @@ _pkgadd() {
         '--no-backup[skip backup when upgrading package]' \
         '--print-db-dir[print package database path]' \
         '--root=[install to custom root directory]:root directory:_directories' \
-        '1:package file:_files -g "*.epkg.tar.*"'
+        '1:package file:_files -g "*.epkg.tar.xz"'
 }
 # }}}
 

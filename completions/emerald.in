@@ -236,7 +236,7 @@ _pkgadd() {
     compopt -o filenames 2>/dev/null
 
     for f in $(compgen -f -- "$cur"); do
-        if [[ -d $f || $f == *.epkg.tar.* ]]; then
+        if [[ -d $f || $f == *.epkg.tar.xz ]]; then
             COMPREPLY+=("$f")
         fi
     done
