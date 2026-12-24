@@ -4,7 +4,6 @@ if get_option('man')
         'pkgadd.1',
         'pkgbuild.1',
         'pkgdel.1',
-        'pkgrebuild.1',
         'portcreate.1',
         'portsync.1',
         'revdep.1',

@@ -1,4 +1,4 @@
-#compdef @PROJECT_NAME@ pkgadd pkgbuild pkgdel pkgrebuild portcreate portsync revdep updateconf xchroot
+#compdef @PROJECT_NAME@ pkgadd pkgbuild pkgdel portcreate portsync revdep updateconf xchroot
 
 # zsh completion for @PROJECT_NAME@
 
@@ -327,15 +327,6 @@ _pkgdel() {
 }
 # }}}
 
-# {{{ pkgrebuild
-_pkgrebuild() {
-    _arguments \
-        '(-t --toolchain)'{-t,--toolchain}'[rebuild toolchain packages]' \
-        '(-b --base)'{-b,--base}'[rebuild base packages]' \
-        '(-h --help)'{-h,--help}'[show help message]'
-}
-# }}}
-
 # {{{ portcreate
 _portcreate() {
     local state
@@ -419,7 +410,6 @@ case $service in
     pkgadd) _pkgadd ;;
     pkgbuild) _pkgbuild ;;
     pkgdel) _pkgdel ;;
-    pkgrebuild) _pkgrebuild ;;
     portcreate) _portcreate ;;
     portsync) _portsync ;;
     revdep) _revdep ;;

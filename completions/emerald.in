@@ -298,18 +298,6 @@ _pkgdel() {
 }
 # }}}
 
-# {{{ pkgrebuild
-_pkgrebuild() {
-    local cur
-    COMPREPLY=()
-    cur=${COMP_WORDS[COMP_CWORD]}
-
-    if [[ $cur == -* ]]; then
-        COMPREPLY=($(compgen -W "-t --toolchain -b --base -h --help" -- "$cur"))
-    fi
-}
-# }}}
-
 # {{{ portcreate
 _portcreate() {
     local cur
@@ -418,7 +406,6 @@ complete -F _@PROJECT_NAME@ @PROJECT_NAME@
 complete -F _pkgadd pkgadd
 complete -F _pkgbuild pkgbuild
 complete -F _pkgdel pkgdel
-complete -F _pkgrebuild pkgrebuild
 complete -F _portcreate portcreate
 complete -F _portsync portsync
 complete -F _revdep revdep

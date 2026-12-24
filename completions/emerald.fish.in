@@ -193,12 +193,6 @@ complete -c pkgdel -l root -r -a '(__fish_complete_directories)' -d 'remove from
 complete -c pkgdel -f -a '(ls (pkgadd --print-db-dir 2>/dev/null) 2>/dev/null)' -d 'installed port'
 # }}}
 
-# {{{ pkgrebuild
-complete -c pkgrebuild -s t -l toolchain -d 'rebuild toolchain packages'
-complete -c pkgrebuild -s b -l base -d 'rebuild base packages'
-complete -c pkgrebuild -s h -l help -d 'show help message'
-# }}}
-
 # {{{ portcreate
 complete -c portcreate -s b -x -a 'autotools meson cmake golang python3 rust gpep517' -d 'build system of the new port'
 complete -c portcreate -s h -d 'show help message'

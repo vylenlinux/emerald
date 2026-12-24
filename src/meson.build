@@ -3,7 +3,6 @@ files = [
     'pkgadd',
     'pkgbuild',
     'pkgdel',
-    'pkgrebuild',
     'portcreate',
     'portsync',
     'revdep',
