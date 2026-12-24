@@ -24,7 +24,7 @@ Set to \fByes\fR to disable stripping binaries.
 .B IGNORE_CHECKSUM
 Set to \fByes\fR to skip source checksum verification.
 .TP
-.B KEEP_DOC, KEEP_LIBTOOL, KEEP_LOCALE, KEEP_MAN, KEEP_INFO, KEEP_HELP
+.B KEEP_DOC, KEEP_LOCALE, KEEP_MAN, KEEP_INFO, KEEP_HELP
 Set to \fByes\fR to retain the corresponding files during packaging. The default policy is defined by the installed template.
 .TP
 .B NO_COLOR

@@ -950,7 +950,6 @@ show_config() {
     printf 'CURL_OPTS: %s\n' "$CURL_OPTS"
     printf 'NO_STRIP: %s\n' "$NO_STRIP"
     printf 'IGNORE_CHECKSUM: %s\n' "$IGNORE_CHECKSUM"
-    printf 'KEEP_LIBTOOL: %s\n' "$KEEP_LIBTOOL"
     printf 'KEEP_LOCALE: %s\n' "$KEEP_LOCALE"
     printf 'KEEP_MAN: %s\n' "$KEEP_MAN"
     printf 'KEEP_INFO: %s\n' "$KEEP_INFO"
