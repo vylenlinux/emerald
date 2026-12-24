@@ -162,13 +162,6 @@ complete -c pkgadd -l root -r -a '(__fish_complete_directories)' -d 'install to 
 complete -c pkgadd -a '(__fish_complete_suffix .epkg.tar.xz)' -d 'package file'
 # }}}
 
-# {{{ pkgbase
-complete -c pkgbase -s n -l dryrun -d 'show what would be removed without removing'
-complete -c pkgbase -s y -l yes -d 'do not ask for confirmation'
-complete -c pkgbase -s h -l help -d 'show help message'
-complete -c pkgbase -f -a '(@PROJECT_NAME@ installed 2>/dev/null | string replace -r " .*" "")' -d 'installed port'
-# }}}
-
 # {{{ pkgbuild
 complete -c pkgbuild -s i -l install -d 'install package after build'
 complete -c pkgbuild -s u -l upgrade -d 'upgrade package after build'

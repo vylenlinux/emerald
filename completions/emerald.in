@@ -243,21 +243,6 @@ _pkgadd() {
 }
 # }}}
 
-# {{{ pkgbase
-_pkgbase() {
-    local cur
-    COMPREPLY=()
-    cur=${COMP_WORDS[COMP_CWORD]}
-
-    if [[ $cur == -* ]]; then
-        COMPREPLY=($(compgen -W "-n --dryrun -y --yes -h --help" -- "$cur"))
-        return
-    fi
-
-    COMPREPLY=($(compgen -W "$(@PROJECT_NAME@ installed 2>/dev/null | cut -d' ' -f1)" -- "$cur"))
-}
-# }}}
-
 # {{{ pkgbuild
 _pkgbuild() {
     local cur
@@ -431,7 +416,6 @@ _xchroot() {
 
 complete -F _@PROJECT_NAME@ @PROJECT_NAME@
 complete -F _pkgadd pkgadd
-complete -F _pkgbase pkgbase
 complete -F _pkgbuild pkgbuild
 complete -F _pkgdel pkgdel
 complete -F _pkgrebuild pkgrebuild

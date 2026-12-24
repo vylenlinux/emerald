@@ -2,7 +2,6 @@ if get_option('man')
     man_names = [
         'emerald.1',
         'pkgadd.1',
-        'pkgbase.1',
         'pkgbuild.1',
         'pkgdel.1',
         'pkgrebuild.1',

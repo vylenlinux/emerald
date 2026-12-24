@@ -1,7 +1,6 @@
 files = [
     'emerald',
     'pkgadd',
-    'pkgbase',
     'pkgbuild',
     'pkgdel',
     'pkgrebuild',

@@ -1,4 +1,4 @@
-#compdef @PROJECT_NAME@ pkgadd pkgbase pkgbuild pkgdel pkgrebuild portcreate portsync revdep updateconf xchroot
+#compdef @PROJECT_NAME@ pkgadd pkgbuild pkgdel pkgrebuild portcreate portsync revdep updateconf xchroot
 
 # zsh completion for @PROJECT_NAME@
 
@@ -273,25 +273,6 @@ _pkgadd() {
 }
 # }}}
 
-# {{{ pkgbase
-_pkgbase() {
-    local state
-    local ret=1
-
-    _arguments -C \
-        '(-n --dryrun)'{-n,--dryrun}'[show what would be removed without removing]' \
-        '(-y --yes)'{-y,--yes}'[do not ask for confirmation]' \
-        '(-h --help)'{-h,--help}'[show help message]' \
-        '*:installed port:->installed' && ret=0
-
-    case $state in
-        installed) compadd -- ${${(f)"$(@PROJECT_NAME@ installed 2>/dev/null)"}%% *} && ret=0 ;;
-    esac
-
-    return ret
-}
-# }}}
-
 # {{{ pkgbuild
 _pkgbuild() {
     _arguments \
@@ -436,7 +417,6 @@ _xchroot() {
 case $service in
     @PROJECT_NAME@) _@PROJECT_NAME@ ;;
     pkgadd) _pkgadd ;;
-    pkgbase) _pkgbase ;;
     pkgbuild) _pkgbuild ;;
     pkgdel) _pkgdel ;;
     pkgrebuild) _pkgrebuild ;;
