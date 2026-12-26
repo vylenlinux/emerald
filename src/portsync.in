@@ -10,6 +10,7 @@ RESET=0
 HELP=0
 SYNC_REPOS=""
 _seen_repos=""
+REPO_FILE="${REPO_FILE:-@SYSCONFDIR@/@PROJECT_NAME@.repo}"
 
 # Print informational messages
 msg_info() {
@@ -26,15 +27,12 @@ msg_error() {
 
 # Create directories if they don't exist
 make_dir() {
-    [ -d "$1" ] || mkdir -pv "$1" || {
-        msg_error "Failed to create directory: $1"
-        exit 1
-    }
+    [ -d "$1" ] || mkdir -pv "$1"
 }
 
 # Wrapper for git commands with specific paths
 bare_git() {
-    git --git-dir="$bare_dir/${port_dir}.git" --work-tree="$worktree/$port_dir" "$@"
+    git --git-dir="$bare_dir/${port_dir}.git" --work-tree="$repo_dir" "$@" 9>&-
 }
 
 # Show help message
@@ -68,6 +66,13 @@ parse_opts() {
             -s | --source)
                 shift
 
+                case $1 in
+                    "" | -*)
+                        msg_error "Option --source requires at least one repo"
+                        exit 1
+                    ;;
+                esac
+
                 while [ -n "$1" ]; do
                     case $1 in
                         -*) break ;;
@@ -81,7 +86,7 @@ parse_opts() {
             ;;
 
             *)
-                msg_error "Invalid options: $1"
+                msg_error "Invalid option: $1"
                 exit 1
             ;;
         esac
@@ -111,86 +116,45 @@ prune_local() {
 
 # Completely reset repositories
 reset_repos() {
-    printf "Removing REPOS...\n"
+    msg_info "Removing $port_dir..."
 
-    while read -r _rr_dir _rr_url _ _; do
-        case "$_rr_dir" in
-            "" | "#"*) continue ;;
-        esac
-
-        _rr_port_dir="${_rr_dir##*/}"
-
-        # Skip local repositories without a URL (manually maintained)
-        if [ -z "$_rr_url" ]; then
-            msg_info "Skipping local repo '$_rr_dir' (no URL)"
-            continue
-        fi
-
-        if [ -n "$SYNC_REPOS" ]; then
-            case " $SYNC_REPOS " in
-                *" $_rr_port_dir "*) ;;
-                *) continue ;;
-            esac
-        fi
-
-        rm -rf "$bare_dir/${_rr_port_dir}.git" "$_rr_dir" || {
-            msg_error "Failed to remove repo: $_rr_port_dir"
-            exit 1
-        }
-    done < "$repo_file"
-
-    msg_info "Repos reset completed!"
+    rm -rf "$bare_dir/$port_dir.git" "$repo_dir" || {
+        msg_error "Failed to remove repo: $port_dir"
+        exit 1
+    }
 }
 
 # Synchronize an individual repository
 sync_repo() {
-    # Usage:
-    #   sync_repo <repo dir> <repo url> <repo branch>
-    #
-    # Arguments:
-    #   $1 - Repository destination directory
-    #   $2 - Remote repository URL
-    #   $3 - Branch to synchronize (optional, default: main)
+    repo_url="$1"
+    repo_branch="${2:-main}"
 
-    repo_dir="$1"
-    port_dir="${repo_dir##*/}"
-    repo_url="$2"
-    repo_branch="${3:-main}"
-
-    msg_info "fetching $2"
+    msg_info "fetching $repo_url"
 
     # Ensure worktree directory exists
-    make_dir "$repo_dir" || {
-        msg_error "Failed to create directory: $repo_dir"
-        exit 1
-    }
+    make_dir "$repo_dir" || return 2
 
     # Create bare repository if it doesn't exist
-    [ -d "$bare_dir/${port_dir}.git" ] || git init --quiet --bare "$bare_dir/${port_dir}.git" || {
+    [ -d "$bare_dir/${port_dir}.git" ] || git init --quiet --bare "$bare_dir/${port_dir}.git" 9>&- || {
         msg_error "Failed to initialize git repository for $port_dir"
-        exit 1
+        return 2
     }
 
     # Ensure 'origin' remote exists and points to the correct URL
     bare_git remote set-url origin "$repo_url" 2>/dev/null || bare_git remote add origin "$repo_url" || {
         msg_error "Failed to configure remote for $port_dir"
-        exit 1
+        return 1
     }
 
     # Shallow fetch (only latest commit), quiet mode
-    bare_git fetch --quiet --depth=1 --no-tags origin "$repo_branch" || {
-        msg_error "Failed to fetch from $repo_url (branch: $repo_branch)."
-        msg_error "Try running: 'portsync -r'"
-
-        exit 1
-    }
+    bare_git fetch --quiet --depth=1 --no-tags origin "$repo_branch" || return 1
 
     # Update local branch and working tree in one step, quiet mode
     bare_git checkout -f --quiet -B "$repo_branch" FETCH_HEAD || {
         msg_error "Failed to checkout branch $repo_branch for $port_dir."
         msg_error "Try running: 'portsync -r'"
 
-        exit 1
+        return 2
     }
 
     # Optional pruning
@@ -225,23 +189,20 @@ make_dir "$bare_dir" || {
     exit 1
 }
 
-worktree="@PORTS_DIR@"
-
-make_dir "$worktree" || {
-    msg_error "Failed to create worktree directory"
+exec 9>>"$bare_dir/.lock" || {
+    msg_error "Cannot open lock file: $bare_dir/.lock"
     exit 1
 }
 
-# Check that configuration file exists
-repo_file="@SYSCONFDIR@/@PROJECT_NAME@.repo"
-
-[ -e "$repo_file" ] || {
-    msg_error "Missing repo file: $repo_file"
+flock -n 9 || {
+    msg_error "Another portsync is already running"
     exit 1
 }
 
-# Reset repositories if requested
-[ "$RESET" -eq 1 ] && reset_repos
+[ -e "$REPO_FILE" ] || {
+    msg_error "Missing repo file: $REPO_FILE"
+    exit 1
+}
 
 # Process each repository from configuration file
 printf "Syncing PORTS...\n"
@@ -251,11 +212,12 @@ while read -r repo_dir repo_url repo_branch _; do
         "" | "#"*) continue ;;
     esac
 
-    _port_dir="${repo_dir##*/}"
+    repo_dir="${repo_dir%/}"
+    port_dir="${repo_dir##*/}"
 
     if [ -n "$SYNC_REPOS" ]; then
         case " $SYNC_REPOS " in
-            *" $_port_dir "*) _seen_repos="$_seen_repos $_port_dir" ;;
+            *" $port_dir "*) _seen_repos="$_seen_repos $port_dir" ;;
             *) continue ;;
         esac
     fi
@@ -266,18 +228,24 @@ while read -r repo_dir repo_url repo_branch _; do
         continue
     fi
 
-    sync_repo "$repo_dir" "$repo_url" "${repo_branch:-main}" || {
+    [ "$RESET" -eq 1 ] && reset_repos
+
+    sync_repo "$repo_url" "${repo_branch:-main}" || {
         msg_error "Sync failed for repository $repo_dir"
         exit 1
     }
-done < "$repo_file"
+done < "$REPO_FILE"
 
-# Warn about any requested repositories that were not found in the config file
+# Fail on any requested repository that was not found in the config file
 if [ -n "$SYNC_REPOS" ]; then
     for _req in $SYNC_REPOS; do
         case " $_seen_repos " in
             *" $_req "*) ;;
-            *) msg_warning "Repo '$_req' not found in $repo_file" ;;
+
+            *)
+                msg_error "Repo '$_req' not found in $REPO_FILE"
+                exit 1
+            ;;
         esac
     done
 fi
