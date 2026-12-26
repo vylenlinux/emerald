@@ -243,7 +243,7 @@ emerald_build() {
 
                 (
                     cd "$PPATH" && {
-                        pkgbuild $OPTS
+                        pkgbuild $OPTS 2>&1
                         printf '%d\n' "$?" > "$_build_status"
                     } | tee "$_log_file"
                 )
@@ -663,6 +663,7 @@ deplist() {
         for (dep_idx = 1; dep_idx <= dep_count[package]; dep_idx++) {
             dependency = dependencies[package, dep_idx];
 
+            if (dependency in excluded) continue;
             if ((quick == 1) && is_installed(dependency)) continue;
             if (dependency in in_order) continue;
 
@@ -768,22 +769,22 @@ emerald_deplist() {
     # process dependencies
     deplist "$PPKG"
 
-    [ -n "$DEP" ] || return "$_dl_err"
-
-    if [ "$quick" = 1 ]; then
-        printf "%s\n" $DEP
-        return 0
+    if [ -n "$DEP" ]; then
+        case "$quick" in
+            1) printf "%s\n" $DEP ;;
+            *) msg_deps_status $DEP ;;
+        esac
     fi
 
-    msg_deps_status $DEP
-
-    if [ -n "$MISSING_DEP" ]; then
-        for m in $MISSING_DEP; do
-            printf "Missing deps: %s\n" "$m" | sed 's/(/ (/'
-        done
+    if [ -z "$MISSING_DEP" ]; then
+        return "$_dl_err"
     fi
 
-    return "$_dl_err"
+    for m in $MISSING_DEP; do
+        printf "Missing deps: %s\n" "$m" | sed 's/(/ (/' >&2
+    done
+
+    return 2
 }
 
 dup_status() {
@@ -1334,6 +1335,10 @@ emerald_install() {
 
     printf "Resolving dependencies...\n"
     INST="$(emerald_deplist -q "$IPKG" "$EXOPT")"
+
+    if [ "$?" -eq 2 ]; then
+        return 1
+    fi
 
     if [ -n "$INST" ]; then
         printf "\n"
@@ -1915,6 +1920,8 @@ emerald_remove() {
         printf "\n"
     fi
 
+    _rm_files=""
+
     for pkg in $IPKG; do
         count=$(( count + 1 ))
         set_term_title "[ $count/$pkgcount ] Removing $pkg..."
@@ -1924,6 +1931,8 @@ emerald_remove() {
         hook pre remove "$pkg" "$remove_version" ""
         printf "remove: %s %s...\n" "$pkg" "$(get_iversion "$pkg")"
 
+        _rm_list=$(tail -n +2 "$PKGDB_DIR/$pkg")
+
         pkgdel "$pkg" $OPTS || {
             msg_error "Remove failed for '$pkg', aborting removal."
             error=1
@@ -1931,9 +1940,16 @@ emerald_remove() {
             break
         }
 
+        _rm_files="$_rm_list"
+
         world_del "$pkg"
         hook post remove "$pkg" "$remove_version" ""
     done
+
+    if [ -n "$_rm_files" ]; then
+        PKGFILES=$_rm_files
+        run_triggers
+    fi
 
     [ "$error" -eq 0 ] && set_term_title "$pkgcount package(s) removed."
     return "$error"
@@ -2046,8 +2062,18 @@ do_upgrade_install() {
         ;;
 
         *)
-            printf "Resolving dependencies...\n\n"
-            DEP=$(emerald_deplist "$targets" "$EXOPT" | awk '$1 ~ /^\[/ {print $2;}')
+            printf "Resolving dependencies...\n"
+            dep_list=$(emerald_deplist "$targets" "$EXOPT")
+
+            if [ "$?" -eq 2 ]; then
+                return 1
+            fi
+
+            DEP=$(printf '%s\n' "$dep_list" | awk '$1 ~ /^\[/ {
+                print $2;
+            }')
+
+            printf "\n"
 
             for d in $DEP; do
                 case " $targets " in
@@ -2329,9 +2355,18 @@ trigger_mime_database() {
     fi
 }
 
+run_triggers() {
+    _tr_err=0
+
+    for t in mime_database desktop_database fontcache fc_cache udevdb icon_cache gtk3_immodules gtk2_immodules glib_schema gio_modules gdk_pixbuf_cache sysusers tmpfiles; do
+        "trigger_${t}" || _tr_err=1
+    done
+
+    return "$_tr_err"
+}
+
 emerald_trigger() {
     require_root "Run trigger"
-    _tr_err=0
 
     if [ "$DOWNLOAD_ONLY" != 1 ]; then
         # shellcheck disable=SC2046
@@ -2343,12 +2378,8 @@ emerald_trigger() {
             cat "$PKGDB_DIR/$_p" 2>/dev/null
         done)
 
-        for t in mime_database desktop_database fontcache fc_cache udevdb icon_cache gtk3_immodules gtk2_immodules glib_schema gio_modules gdk_pixbuf_cache sysusers tmpfiles; do
-            "trigger_${t}" || _tr_err=1
-        done
+        run_triggers
     fi
-
-    return "$_tr_err"
 }
 
 emerald_upgrade() {
@@ -2444,7 +2475,8 @@ list_del() {
 }
 
 world_add() {
-    grep -qx "$1" "$WORLD_FILE" && return
+    [ "$DOWNLOAD_ONLY" = 1 ] && return 0
+    grep -sqxF "$1" "$WORLD_FILE" && return
 
     emerald_is_installed "$1" || {
         msg_port_not_installed "$1"
@@ -2456,7 +2488,7 @@ world_add() {
 }
 
 world_del() {
-    grep -qx "$1" "$WORLD_FILE" || return 1
+    grep -sqxF "$1" "$WORLD_FILE" || return 1
     sed "/^$1$/d;/^$/d" -i "$WORLD_FILE"
 }
 
@@ -2475,7 +2507,7 @@ emerald_world() {
     touch "$WORLD_FILE"
 
     while [ -n "$1" ]; do
-        grep -qx "$1" "$WORLD_FILE" || {
+        grep -sqxF "$1" "$WORLD_FILE" || {
             world_add "$1" && msg_info "world: '%s' added to world\n" "$1"
 
             shift
