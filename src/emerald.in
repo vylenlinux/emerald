@@ -1940,7 +1940,8 @@ emerald_remove() {
             break
         }
 
-        _rm_files="$_rm_list"
+        _rm_files="$_rm_files
+$_rm_list"
 
         world_del "$pkg"
         hook post remove "$pkg" "$remove_version" ""
