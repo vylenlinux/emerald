@@ -22,7 +22,7 @@ conf_data.set('PROJECT_VERSION', project_version)
 conf_data.set('BUILD_SCRIPT', 'build.eme')
 conf_data.set('CHECKSUMS_FILE', '.checksums')
 conf_data.set('PKGFILES_FILE', '.pkgfiles')
-conf_data.set('EPKGNEW_EXT', '.epkgnew')
+conf_data.set('NEW_EXT', '.new')
 
 subdir('completions')
 subdir('data')

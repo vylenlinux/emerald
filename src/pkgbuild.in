@@ -656,7 +656,7 @@ pkg_package() {
         compress_info_man_pages
 
         for FILE in $backup; do
-            mv "$FILE" "$FILE@EPKGNEW_EXT@" || {
+            mv "$FILE" "$FILE@NEW_EXT@" || {
                 msg_error "Failed to backup file: $FILE"
                 abort 1
             }
