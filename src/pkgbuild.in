@@ -665,15 +665,15 @@ pkg_package() {
         [ "$FORCE_REBUILD" = "yes" ] && rm -f "$PACKAGE_DIR/$PKG_NAME"
 
         # shellcheck disable=SC2035
-        tar -c -I 'xz -T0' -f "$PACKAGE_DIR/$PKG_NAME" * || {
+        tar --quoting-style=literal -cvv --index-file="$WORK_DIR/$name/tar_list" -I 'xz -T0' -f "$PACKAGE_DIR/$PKG_NAME" * || {
             rm -f "$PACKAGE_DIR/$PKG_NAME"
             msg_error "Packaging failed: $PKG_NAME"
 
             abort 1
         }
 
-        # Capture listing once; reuse for display and pkgfiles (avoids re-reading the archive)
-        _tar_list=$(tar --quoting-style=literal -tvf "$PACKAGE_DIR/$PKG_NAME")
+        # Load listing once; reuse for display and files (avoids re-reading the archive)
+        _tar_list=$(cat "$WORK_DIR/$name/tar_list")
         printf '%s\n' "$_tar_list" | sort -k 6
 
         msg_info "Packaging success: $PKG_NAME ($(du -sh "$PACKAGE_DIR/$PKG_NAME" 2>/dev/null | awk '{print $1;}'))"
