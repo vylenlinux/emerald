@@ -209,9 +209,9 @@ if [ "$IGNORE_CONFLICT" != "yes" ]; then
     while IFS= read -r line; do
         [ -n "$line" ] || continue
 
-        # Remove @NEW_EXT@ suffix if present
+        # Remove @EPKGNEW_EXT@ suffix if present
         case "$line" in
-            *@NEW_EXT@) line="${line%@NEW_EXT@}" ;;
+            *@EPKGNEW_EXT@) line="${line%@EPKGNEW_EXT@}" ;;
         esac
 
         # Check if file or symlink (including broken) exists in root
@@ -251,12 +251,12 @@ tar --quoting-style=literal -xvhpf "$PKG_NAME" -C "$ROOT_DIR/" > "$TMP_PKGADD" |
 # Extract package into ROOT_DIR
 while read -r line; do
     case "$line" in
-        *@NEW_EXT@)
-            line="${line%@NEW_EXT@}"
+        *@EPKGNEW_EXT@)
+            line="${line%@EPKGNEW_EXT@}"
 
-            # Handle @NEW_EXT@ file in fresh install OR upgrade/reinstall when file is absent OR --no-backup is set
+            # Handle @EPKGNEW_EXT@ file in fresh install OR upgrade/reinstall when file is absent OR --no-backup is set
             if [ "$UPGRADE_PKG" != "yes" ] && [ "$REINSTALL_PKG" != "yes" ] || [ ! -e "$ROOT_DIR/$line" ] || [ "$NO_BACKUP" = "yes" ]; then
-                mv -f "$ROOT_DIR/$line@NEW_EXT@" "$ROOT_DIR/$line" || {
+                mv -f "$ROOT_DIR/$line@EPKGNEW_EXT@" "$ROOT_DIR/$line" || {
                     msg_error "Failed to install config file: $line"
                     ret 1
                 }
