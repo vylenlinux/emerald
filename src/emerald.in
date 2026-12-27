@@ -218,7 +218,7 @@ emerald_build() {
 
     while [ -n "$1" ]; do
         case $1 in
-            -i | -u | -r | -g | -p | -y) ;;
+            -i | -u | -r | -g | -p) ;;
             --log) LOG=1 ;;
             -*) OPTS="$OPTS $1" ;;
             *) PKG_NAME="$PKG_NAME $1" ;;
