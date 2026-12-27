@@ -1028,25 +1028,25 @@ main() {
         pkg_fetch
         [ -f "${CHECKSUMS_FILE}" ] || pkg_gen_checksums
 
-        exit 0
+        abort 0
     fi
 
     # extract source only
     if [ "$EXTRACT_ONLY" = "yes" ]; then
         pkg_unpack
-        exit 0
+        abort 0
     fi
 
     # update checksum
     if [ "$UPDATE_CHECKSUM" = "yes" ]; then
         pkg_gen_checksums
-        exit 0
+        abort 0
     fi
 
     # remove source and package
     if [ "$CLEANUP" = "yes" ]; then
         pkg_clean
-        exit 0
+        abort 0
     fi
 
     # build package
