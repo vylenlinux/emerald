@@ -889,7 +889,6 @@ parse_opts() {
             -w | --keep-work) KEEP_WORK=yes ;;
             -p | --pkgfiles) GEN_PKGFILES=yes ;;
             -h | --help) SHOW_HELP=yes ;;
-            -S | --show-config) SHOW_CONFIG=yes ;;
             -C | --clean) CLEANUP=yes ;;
             --no-backup) OPTS="$OPTS $1" ;;
             --root=*) OPTS="$OPTS $1" ;;
@@ -928,7 +927,6 @@ Options:
     -w, --keep-work        keep working directory
     -h, --help             show this help message
     -C, --clean            remove downloaded sources and prebuilt packages
-    -S, --show-config      show current configuration
 
 Global options:
     --config=<config>      use custom config file
@@ -937,25 +935,6 @@ Global options:
     --workdir=<path>       override directory path for working dir
     --no-backup            skip backup configuration file when upgrading package
 EOF
-}
-
-show_config() {
-    printf 'CFLAGS: %s\n' "$CFLAGS"
-    printf 'CXXFLAGS: %s\n' "$CXXFLAGS"
-    printf 'FCFLAGS: %s\n' "$FCFLAGS"
-    printf 'FFLAGS: %s\n' "$FFLAGS"
-    printf 'MAKEFLAGS: %s\n' "$MAKEFLAGS"
-    printf 'LDFLAGS: %s\n' "$LDFLAGS"
-
-    if [ -n "$RUSTFLAGS" ]; then
-        printf 'RUSTFLAGS: %s\n' "$RUSTFLAGS"
-    fi
-
-    printf 'KEEP_LOCALE: %s\n' "$KEEP_LOCALE"
-    printf 'KEEP_MAN: %s\n' "$KEEP_MAN"
-    printf 'KEEP_INFO: %s\n' "$KEEP_INFO"
-    printf 'KEEP_DOC: %s\n' "$KEEP_DOC"
-    printf 'KEEP_HELP: %s\n' "$KEEP_HELP"
 }
 
 main() {
@@ -978,11 +957,6 @@ main() {
     [ -z "$CUSTOM_SOURCE_DIR" ] || SOURCE_DIR="$CUSTOM_SOURCE_DIR"
     [ -z "$CUSTOM_PACKAGE_DIR" ] || PACKAGE_DIR="$CUSTOM_PACKAGE_DIR"
     [ -z "$CUSTOM_WORK_DIR" ] || WORK_DIR="$CUSTOM_WORK_DIR"
-
-    if [ "$SHOW_CONFIG" = "yes" ]; then
-        show_config
-        exit 0
-    fi
 
     check_dir "$SOURCE_DIR" "$PACKAGE_DIR" "$WORK_DIR"
 
