@@ -6,24 +6,6 @@
 is sourced as a POSIX shell file by Emerald. Assignments may override build flags, cache locations, package handling, and cleanup behavior. Values are commonly written as shell strings such as \fByes\fR or \fBno\fR.
 .SH VARIABLES
 .TP
-.B SOURCE_DIR
-Source cache directory. Default is the configured cache directory followed by \fBsources\fR.
-.TP
-.B PACKAGE_DIR
-Built-package cache directory. Default is the configured cache directory followed by \fBpackages\fR.
-.TP
-.B WORK_DIR
-Temporary build directory. Default is the configured cache directory followed by \fBwork\fR.
-.TP
-.B CURL_OPTS
-Additional options passed to curl when fetching sources.
-.TP
-.B NO_STRIP
-Set to \fByes\fR to disable stripping binaries.
-.TP
-.B IGNORE_CHECKSUM
-Set to \fByes\fR to skip source checksum verification.
-.TP
 .B KEEP_DOC, KEEP_LOCALE, KEEP_MAN, KEEP_INFO, KEEP_HELP
 Set to \fByes\fR to retain the corresponding files during packaging. The default policy is defined by the installed template.
 .TP
