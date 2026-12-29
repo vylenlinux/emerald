@@ -1,16 +1,13 @@
-.TH EMERALD.CONF 5 "2026-09-07" "@PROJECT_NAME@" "File Formats"
+.TH PKGBUILD.CONF 5 "2026-09-07" "pkgbuild" "File Formats"
 .SH NAME
-@PROJECT_NAME@.conf \- Emerald build and runtime configuration
+pkgbuild.conf \- Emerald build and runtime configuration
 .SH DESCRIPTION
-.I @SYSCONFDIR@/@PROJECT_NAME@.conf
+.I @SYSCONFDIR@/pkgbuild.conf
 is sourced as a POSIX shell file by Emerald. Assignments may override build flags, cache locations, package handling, and cleanup behavior. Values are commonly written as shell strings such as \fByes\fR or \fBno\fR.
 .SH VARIABLES
 .TP
 .B KEEP_DOC, KEEP_LOCALE, KEEP_MAN, KEEP_INFO, KEEP_HELP
 Set to \fByes\fR to retain the corresponding files during packaging. The default policy is defined by the installed template.
-.TP
-.B NO_COLOR
-Set to \fByes\fR to disable colored output.
 .TP
 .B CFLAGS, CXXFLAGS, FCFLAGS, FFLAGS, LDFLAGS, MAKEFLAGS
 Compiler, linker, and parallel-build settings exported to build scripts.
@@ -18,7 +15,6 @@ Compiler, linker, and parallel-build settings exported to build scripts.
 .nf
 KEEP_DOC="yes"
 KEEP_MAN="yes"
-NO_COLOR="yes"
 .fi
 .SH SECURITY
 This file is executed by the shell. Only trusted administrators should edit it; do not place untrusted input in assignments or command substitutions.

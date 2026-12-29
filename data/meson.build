@@ -1,8 +1,8 @@
 files = [
     'emerald.alias',
-    'emerald.conf',
     'emerald.mask',
     'emerald.repo',
+    'pkgbuild.conf',
     'revdep.conf'
 ]
 

@@ -1,5 +1,5 @@
 #
-# @SYSCONFDIR@/@PROJECT_NAME@.conf: @PROJECT_NAME@ configuration file
+# @SYSCONFDIR@/pkgbuild.conf: pkgbuild configuration file
 #
 
 export CFLAGS="-O2 -march=x86-64 -pipe"
@@ -14,4 +14,3 @@ export LDFLAGS="-Wl,-O1 -Wl,--as-needed -Wl,-z,pack-relative-relocs"
 # KEEP_MAN="yes"
 # KEEP_INFO="yes"
 # KEEP_HELP="no"
-# NO_COLOR="no"

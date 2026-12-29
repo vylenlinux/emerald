@@ -946,17 +946,16 @@ show_config() {
     printf 'FFLAGS: %s\n' "$FFLAGS"
     printf 'MAKEFLAGS: %s\n' "$MAKEFLAGS"
     printf 'LDFLAGS: %s\n' "$LDFLAGS"
-    printf 'RUSTFLAGS: %s\n' "$RUSTFLAGS"
-    printf 'CURL_OPTS: %s\n' "$CURL_OPTS"
-    printf 'NO_STRIP: %s\n' "$NO_STRIP"
-    printf 'IGNORE_CHECKSUM: %s\n' "$IGNORE_CHECKSUM"
+
+    if [ -n "$RUSTFLAGS" ]; then
+        printf 'RUSTFLAGS: %s\n' "$RUSTFLAGS"
+    fi
+
     printf 'KEEP_LOCALE: %s\n' "$KEEP_LOCALE"
     printf 'KEEP_MAN: %s\n' "$KEEP_MAN"
     printf 'KEEP_INFO: %s\n' "$KEEP_INFO"
     printf 'KEEP_DOC: %s\n' "$KEEP_DOC"
     printf 'KEEP_HELP: %s\n' "$KEEP_HELP"
-    printf 'SOURCE_DIR: %s\n' "$SOURCE_DIR"
-    printf 'PACKAGE_DIR: %s\n' "$PACKAGE_DIR"
 }
 
 main() {
@@ -973,7 +972,7 @@ main() {
         exit 1
     }
 
-    # shellcheck source=@SYSCONFDIR@/@PROJECT_NAME@.conf
+    # shellcheck source=@SYSCONFDIR@/pkgbuild.conf
     . "$PKGBUILD_CONF"
 
     [ -z "$CUSTOM_SOURCE_DIR" ] || SOURCE_DIR="$CUSTOM_SOURCE_DIR"
@@ -1077,7 +1076,7 @@ main() {
 trap "interrupted" HUP INT QUIT PIPE TERM
 export LC_ALL=C
 
-PKGBUILD_CONF="@SYSCONFDIR@/@PROJECT_NAME@.conf"
+PKGBUILD_CONF="@SYSCONFDIR@/pkgbuild.conf"
 PKGBUILD_BSCRIPT="@BUILD_SCRIPT@"
 CHECKSUMS_FILE="@CHECKSUMS_FILE@"
 PKGFILES_FILE="@PKGFILES_FILE@"

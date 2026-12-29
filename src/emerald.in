@@ -8,18 +8,15 @@ PKGDB_DIR="$(pkgadd --print-db-dir)"
 WORLD_FILE="@STATE_DIR@/world"
 REPO_FILE="${REPO_FILE:-@SYSCONFDIR@/@PROJECT_NAME@.repo}"
 MASK_FILE="${MASK_FILE:-@SYSCONFDIR@/@PROJECT_NAME@.mask}"
-CONFIG_FILE="${CONFIG_FILE:-@SYSCONFDIR@/@PROJECT_NAME@.conf}"
 ALIAS_FILE="${ALIAS_FILE:-@SYSCONFDIR@/@PROJECT_NAME@.alias}"
 
 # default value from pkgbuild
 SOURCE_DIR="@CACHE_DIR@/sources"
 PACKAGE_DIR="@CACHE_DIR@/packages"
 BUILD_CACHE_DIR="@CACHE_DIR@/cache"
-NO_COLOR="no"
 
 load_colors() {
     [ -t 1 ] || return 0
-    [ "$NO_COLOR" = "yes" ] && return 0
 
     COLOR1='\033[38;5;1m' # red
     COLOR2='\033[38;5;2m' # green
@@ -474,11 +471,6 @@ emerald_cat() {
 }
 
 emerald_config() {
-    printf '%bREPO_FILE:%b %s\n' "$COLOR5" "$CRESET" "$REPO_FILE"
-    printf '%bMASK_FILE:%b %s\n' "$COLOR5" "$CRESET" "$MASK_FILE"
-    printf '%bALIAS_FILE:%b %s\n' "$COLOR5" "$CRESET" "$ALIAS_FILE"
-    printf '%bCONFIG_FILE:%b %s\n' "$COLOR5" "$CRESET" "$CONFIG_FILE"
-    printf '%bNO_COLOR:%b %b%s%b\n\n' "$COLOR5" "$CRESET" "$COLOR4" "$NO_COLOR" "$CRESET"
     printf '%bPORT_REPO:%b\n' "$COLOR5" "$CRESET"
 
     for i in $PORT_REPO; do
@@ -953,7 +945,6 @@ Global options:
     --prepend-repo=<repo path>     prepend custom local repo path (can use multiple times)
     --override-repo=<repo path>    override repo in $REPO_FILE with custom local repo (can use multiple times)
     --repo-file=<repo file>        use custom repo file (default: $REPO_FILE)
-    --config-file=<config file>    use custom config file (default: $CONFIG_FILE)
     --alias-file=<alias file>      use custom alias file (default: $ALIAS_FILE)
     --mask-file=<mask file>        use custom mask file (default: $MASK_FILE)
 EOF
@@ -2692,7 +2683,6 @@ for opt in "$@"; do
         --repo=*) PORT_REPO="$PORT_REPO ${opt#*=}" ;;
         --repo-file=*) REPO_FILE="${opt#*=}" ;;
         --alias-file=*) ALIAS_FILE="${opt#*=}" ;;
-        --config-file=*) CONFIG_FILE="${opt#*=}" ;;
         --mask-file=*) MASK_FILE="${opt#*=}" ;;
         --*) MAINOPTS="$MAINOPTS $opt" ;;
 
@@ -2724,7 +2714,7 @@ fi
 
 [ -z "$OVERRIDEREPO" ] && PORT_REPO="$PREPENDREPO $PORT_REPO $APPENDREPO" || PORT_REPO="$OVERRIDEREPO"
 
-for f in "${REPO_FILE}" "${ALIAS_FILE}" "${MASK_FILE}" "${CONFIG_FILE}"; do
+for f in "${REPO_FILE}" "${ALIAS_FILE}" "${MASK_FILE}"; do
     [ -f "$f" ] || {
         msg_error "file not found: $f"
         exit 3
@@ -2733,10 +2723,6 @@ done
 
 # check alias port
 grep -qEv '^(#|[[:space:]]*$)' "$ALIAS_FILE" 2>/dev/null && ALIAS_PORT="yes" || ALIAS_PORT="no"
-
-# apply @PROJECT_NAME@.conf
-# shellcheck source=@SYSCONFDIR@/@PROJECT_NAME@.conf
-. "${CONFIG_FILE}"
 
 # initialize colors
 load_colors

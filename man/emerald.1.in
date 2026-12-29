@@ -300,9 +300,6 @@ Use FILE as the alias file.
 Use FILE as the mask file.
 .SH FILES
 .TP
-.I @SYSCONFDIR@/@PROJECT_NAME@.conf
-Build and runtime configuration.
-.TP
 .I @SYSCONFDIR@/@PROJECT_NAME@.repo
 Repository definitions.
 .TP
