@@ -217,10 +217,10 @@ rebuild() {
     fi
 
     if [ -n "$order" ]; then
-        if [ "$NOCONFIRM" -eq 0 ]; then
-            printf '\nPackage will be rebuild & reinstall by this order:\n'
-            printf ' %s\n\n' "$order"
+        printf '\nPackage will be rebuild & reinstall by this order:\n'
+        printf ' %s\n\n' "$order"
 
+        if [ "$NOCONFIRM" -eq 0 ]; then
             confirm "Continue rebuild & reinstall broken packages?" "Operation cancelled."
         fi
 
