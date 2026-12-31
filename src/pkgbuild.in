@@ -180,8 +180,8 @@ do_pkgconfig() {
 
         install -d "$PKG/usr/lib/pkgconfig"
 
-        sed "s|%version%|$version|g" "$SRC/files/pkgconfig/$_name.pc" > "$PKG/usr/lib/pkgconfig/$name.pc" || {
-            msg_error "Failed to install pkgconfig for $name"
+        sed "s|%version%|$version|g" "$SRC/files/pkgconfig/$_name.pc" > "$PKG/usr/lib/pkgconfig/$_name.pc" || {
+            msg_error "Failed to install pkgconfig for $_name"
             exit 1
         }
 
