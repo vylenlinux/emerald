@@ -662,12 +662,20 @@ pkg_package() {
             }
         done
 
-        [ "$FORCE_REBUILD" = "yes" ] && rm -f "$PACKAGE_DIR/$PKG_NAME"
+        package_tmp="$PACKAGE_DIR/$PKG_NAME.partial"
+        rm -f "$package_tmp"
 
         # shellcheck disable=SC2035
-        tar --quoting-style=literal -cvv --index-file="$WORK_DIR/$name/tar_list" -I 'xz -T0' -f "$PACKAGE_DIR/$PKG_NAME" * || {
-            rm -f "$PACKAGE_DIR/$PKG_NAME"
+        tar --quoting-style=literal -cvv --index-file="$WORK_DIR/$name/tar_list" -I 'xz -T0' -f "$package_tmp" * || {
+            rm -f "$package_tmp"
             msg_error "Packaging failed: $PKG_NAME"
+
+            abort 1
+        }
+
+        mv -f "$package_tmp" "$PACKAGE_DIR/$PKG_NAME" || {
+            rm -f "$package_tmp"
+            msg_error "Failed to publish package: $PKG_NAME"
 
             abort 1
         }
