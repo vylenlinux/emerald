@@ -298,43 +298,74 @@ rev_exclude() {
     EXCLUDE_FILES=$(printf '%s\n' $_FILES | sort -u)
 }
 
+check_stale_dir() {
+    [ -d "$1" ] || return 0
+
+    while IFS=: read -r _db _path; do
+        [ -n "$_db" ] || continue
+        _pkg="${_db##*/}"
+
+        case " $expkg " in
+            *" $_pkg "*) continue ;;
+        esac
+
+        case " $broken_pkg " in
+            *" $_pkg "*) [ "$PRINT_ALL" -eq 1 ] || continue ;;
+            *) broken_pkg="$broken_pkg $_pkg" ;;
+        esac
+
+        printf ' %s -> /%s (old version directory %s)\n' "$_pkg" "$_path" "$1"
+    done <<EOF
+$(grep -H "^${1#/}/.*[^/]$" "$PKGDB_DIR"/* 2>/dev/null)
+EOF
+}
+
 check_python_modules() {
     command -v python3 >/dev/null 2>&1 || return
 
-    python_lib_path=$(python3 -c "import site; print(site.getsitepackages()[0])" 2>/dev/null)
-    [ -z "$python_lib_path" ] && return
+    python_version="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2]);' 2>/dev/null)" || return
+    [ -n "$python_version" ] || return
 
     for i in /usr/lib/python3.*; do
         [ -d "$i" ] || continue
-        [ "$i" = "$python_lib_path" ] && continue
+        [ "$i" = "/usr/lib/python${python_version}" ] && continue
 
-        broken_pkg="$broken_pkg $(@PROJECT_NAME@ provide "$i/" | awk '{print $1;}')"
+        [ -x "/usr/bin/${i##*/}" ] && continue
+        check_stale_dir "$i/site-packages"
     done
 }
 
 check_perl_modules() {
     command -v perl >/dev/null 2>&1 || return
+    perl_path="$(perl -MConfig -e 'print $Config{sitearch};' 2>/dev/null)" || return
 
-    perl_path=$(perl -MConfig -e 'print $Config{sitearch}' 2>/dev/null)
-    [ -d "$perl_path" ] || return
+    case "$perl_path" in
+        /usr/lib/perl5/[0-9]*) ;;
+        *) return ;;
+    esac
 
-    for i in "${perl_path%/*}"/*; do
-        [ "$perl_path" = "$i" ] && continue
+    perl_version="${perl_path#/usr/lib/perl5/}"
+    perl_version="${perl_version%%/*}"
+
+    for i in /usr/lib/perl5/[0-9]*; do
         [ -d "$i" ] || continue
+        [ "$i" = "/usr/lib/perl5/$perl_version" ] && continue
 
-        broken_pkg="$broken_pkg $(@PROJECT_NAME@ provide "$i/" | awk '{print $1;}')"
+        check_stale_dir "$i"
     done
 }
 
 check_ruby_gem() {
     command -v gem >/dev/null 2>&1 || return
 
-    gem_path=$(gem env gemdir 2>/dev/null)
+    gem_path="$(gem env gemdir 2>/dev/null)" || return
     [ -d "$gem_path" ] || return
 
-    for i in "${gem_path%/*}"/*; do
-        [ "$gem_path" = "$i" ] && continue
-        broken_pkg="$broken_pkg $(@PROJECT_NAME@ provide "$i/" | awk '{print $1;}')"
+    for version_dir in "${gem_path%/*}"/[0-9]*; do
+        [ -d "$version_dir" ] || continue
+        [ "$version_dir" = "$gem_path" ] && continue
+
+        check_stale_dir "$version_dir"
     done
 }
 
