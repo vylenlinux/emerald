@@ -172,20 +172,29 @@ do_systemd_system_preset() {
 }
 
 do_pkgconfig() {
+    _scope=lib
+
+    case "$1" in
+        share | lib)
+            _scope="$1"
+            shift
+        ;;
+    esac
+
     for _name in "$@"; do
         [ -f "$SRC/files/pkgconfig/$_name.pc" ] || {
             msg_error "pkgconfig file not found: $_name"
             exit 1
         }
 
-        install -d "$PKG/usr/lib/pkgconfig"
+        install -d "$PKG/usr/$_scope/pkgconfig"
 
-        sed "s|%version%|$version|g" "$SRC/files/pkgconfig/$_name.pc" > "$PKG/usr/lib/pkgconfig/$_name.pc" || {
+        sed "s|%version%|$version|g" "$SRC/files/pkgconfig/$_name.pc" > "$PKG/usr/$_scope/pkgconfig/$_name.pc" || {
             msg_error "Failed to install pkgconfig for $_name"
             exit 1
         }
 
-        msg_info "Installed: /usr/lib/pkgconfig/$_name.pc"
+        msg_info "Installed: /usr/$_scope/pkgconfig/$_name.pc"
     done
 }
 
